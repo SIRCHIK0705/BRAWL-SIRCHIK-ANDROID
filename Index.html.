@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BRAWL SIRCHIK — Alpha 0.1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171b35;color:white;font-family:Arial,sans-serif;text-align:center}
+button{border:0;border-radius:12px;padding:13px 22px;background:#ffbd27;color:#352000;font-size:17px;font-weight:bold;margin:7px}
+#menu{padding:25px 12px}
+.logo{font-size:38px;font-weight:1000;color:#ffcf35;text-shadow:3px 4px #a34c14;margin:35px 0}
+.panel{background:#292f55;border:3px solid #465184;border-radius:18px;padding:18px;margin:15px auto;max-width:420px}
+#game{display:none}
+canvas{display:block;width:100%;max-width:600px;margin:auto;background:#78bd55;touch-action:none}
+.top{padding:12px;background:#252b4d}
+.small{color:#c7cbe2;font-size:13px}
+</style>
+</head>
+<body>
+<div id="menu">
+  <div class="logo">BRAWL<br>SIRCHIK</div>
+  <div class="panel">
+    <h2>ALPHA 0.1</h2>
+    <p>Твоя гра. Твої правила.</p>
+    <p>Боєць: <b>Сірчик</b></p>
+    <button onclick="startGame()">▶ ГРАТИ</button>
+    <button onclick="showInfo()">ℹ ПРО ГРУ</button>
+  </div>
+  <p class="small">BRAWL SIRCHIK © 2026</p>
+</div>
+
+<div id="game">
+  <div class="top">
+    <b>BRAWL SIRCHIK</b> · <span id="score">Перемоги: 0</span>
+    <button onclick="backMenu()">МЕНЮ</button>
+  </div>
+  <canvas id="arena" width="600" height="400"></canvas>
+  <div class="panel">
+    <button id="left">◀</button>
+    <button id="up">▲</button>
+    <button id="down">▼</button>
+    <button id="right">▶</button>
+    <button id="attack">⚔ АТАКА</button>
+  </div>
+  <p class="small">Переміщуйся та атакуй суперника!</p>
+</div>
+
+<script>
+const canvas=document.getElementById("arena");
+const ctx=canvas.getContext("2d");
+let player={x:130,y:200,hp:100};
+let enemy={x:460,y:200,hp:100};
+let wins=0,playing=false;
+let keys={};
+let lastAttack=0;
+
+function showInfo(){
+ alert("BRAWL SIRCHIK Alpha 0.1\nТестова версія власної гри.");
+}
+function startGame(){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("game").style.display="block";
+ player={x:130,y:200,hp:100};
+ enemy={x:460,y:200,hp:100};
+ playing=true;
+ draw();
+}
+function backMenu(){
+ playing=false;
+ document.getElementById("game").style.display="none";
+ document.getElementById("menu").style.display="block";
+}
+function draw(){
+ if(!playing)return;
+ ctx.clearRect(0,0,600,400);
+ ctx.fillStyle="#78bd55";ctx.fillRect(0,0,600,400);
+ ctx.fillStyle="#52933f";
+ for(let x=20;x<600;x+=80)for(let y=20;y<400;y+=80){
+  ctx.fillRect(x,y,35,35);
+ }
+ ctx.fillStyle="#80613b";
+ ctx.fillRect(270,60,60,55);
+ ctx.fillRect(270,285,60,55);
+
+ // Гравець
+ ctx.fillStyle="#2878e8";
+ ctx.beginPath();ctx.arc(player.x,player.y,23,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.fillRect(player.x-19,player.y-34,38,6);
+ ctx.fillStyle="#28d65a";ctx.fillRect(player.x-19,player.y-34,38*player.hp/100,6);
+ ctx.fillStyle="white";ctx.font="bold 13px Arial";
+ ctx.fillText("СІРЧИК",player.x-23,player.y-42);
+
+ // Суперник
+ ctx.fillStyle="#e84949";
+ ctx.beginPath();ctx.arc(enemy.x,enemy.y,23,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.fillRect(enemy.x-19,enemy.y-34,38,6);
+ ctx.fillStyle="#28d65a";ctx.fillRect(enemy.x-19,enemy.y-34,38*enemy.hp/100,6);
+ ctx.fillText("БОТ",enemy.x-12,enemy.y-42);
+
+ if(enemy.hp<=0){
+  wins++;document.getElementById("score").textContent="Перемоги: "+wins;
+  ctx.fillStyle="white";ctx.font="bold 32px Arial";
+  ctx.fillText("ПЕРЕМОГА!",205,200);
+  playing=false;return;
+ }
+ requestAnimationFrame(draw);
+}
+function move(dx,dy){
+ if(!playing)return;
+ player.x=Math.max(25,Math.min(575,player.x+dx));
+ player.y=Math.max(45,Math.min(375,player.y+dy));
+}
+function attack(){
+ if(!playing||Date.now()-lastAttack<450)return;
+ lastAttack=Date.now();
+ if(Math.hypot(player.x-enemy.x,player.y-enemy.y)<105){
+  enemy.hp=Math.max(0,enemy.hp-25);
+ }
+}
+function bind(id,dx,dy){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();move(dx,dy)});
+}
+bind("left",-18,0);bind("right",18,0);
+bind("up",0,-18);bind("down",0,18);
+document.getElementById("attack").addEventListener("pointerdown",attack);
+</script>
+</body>
+</html>
